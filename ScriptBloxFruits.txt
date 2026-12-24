@@ -1,12 +1,12 @@
 local CoreGui = game:GetService("StarterGui")
 
 CoreGui:SetCore("SendNotification", {
-    Title = "Vhuu",
-    Text = "Script đang test nha mấy tuất",
+    Title = "Vhuu Script",
+    Text = "Script đang thử nghiệm nha mấy tuất”,
     Icon = "rbxassetid://121471149924300",
     Duration = 6
 })
--- Vhuuhub Cinematic Intro
+-- 🍎 Téo scrVN 🇻🇳 Cinematic Intro
 local CoreGui = game:GetService("CoreGui")
 
 -- Giao diện chính
@@ -24,7 +24,7 @@ BlurFrame.Size = UDim2.new(1, 0, 1, 0)
 local TextLabel = Instance.new("TextLabel", ScreenGui)
 TextLabel.Size = UDim2.new(1, 0, 1, 0)
 TextLabel.BackgroundTransparency = 1
-TextLabel.Text = "VhuuScript"
+TextLabel.Text = "Vhuu Hub"
 TextLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 TextLabel.TextStrokeTransparency = 0.2
 TextLabel.TextStrokeColor3 = Color3.fromRGB(0, 170, 255)
@@ -53,13 +53,13 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/teoscrvn/T-ng-h-p-/re
 
 --🔹 Tạo Window
 local Window = WindUI:CreateWindow({
-    Title = "VhuuHub",
+    Title = "Vhuu Hub",
     Size = UDim2.fromOffset(580, 340),
     Theme = "Dark",
     Transparent = true
 })
 Window:EditOpenButton({
-    Title = "VhuuHub",
+    Title = "Vhuu",
     Icon = "monitor", -- hoặc icon khác
     CornerRadius = UDim.new(0,16),
     StrokeThickness = 2,
