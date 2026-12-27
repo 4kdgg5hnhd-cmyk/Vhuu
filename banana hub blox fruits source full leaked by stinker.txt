@@ -1,0 +1,781 @@
+local function geniter(f, s, c)
+	if type(f) ~= "function" then
+		local mt = getmetatable(f)
+
+		if type(mt) == "table" and mt.__iter then
+			f, s, c = mt.__iter(f)
+		elseif type(f) == "table" then
+			f, s, c = next, f, nil
+		end
+	end
+
+	return function()
+		local r = table.pack(f(s, c))
+
+		if r[1] == nil then
+			return false
+		end
+
+		c = r[1]
+
+		return true, table.unpack(r, 1, r.n)
+	end
+end
+
+ply = game.Players
+plr = ply.LocalPlayer
+Root = plr.Character.HumanoidRootPart
+replicated = game:GetService("ReplicatedStorage")
+Lv = game.Players.LocalPlayer.Data.Level.Value
+TeleportService = game:GetService("TeleportService")
+TW = game:GetService("TweenService")
+Lighting = game:GetService("Lighting")
+Enemies = workspace.Enemies
+vim1 = game:GetService("VirtualInputManager")
+vim2 = game:GetService("VirtualUser")
+TeamSelf = plr.Team
+RunSer = game:GetService("RunService")
+Stats = game:GetService("Stats")
+Energy = plr.Character.Energy.Value
+BringConnections = {}
+BossList = {}
+MaterialList = {}
+NPCList = {}
+shouldTween = false
+getgenv().OnFarm = false
+getgenv().AutoMaterial = false
+NextIs = false
+senth = false
+senth2 = false
+SoulGuitar = false
+KenTest = true
+debug = false
+Brazier1 = false
+Brazier2 = false
+Brazier3 = false
+Sec = 0.1
+ClickState = 0
+Num_self = 25
+
+do
+	local Loading
+
+	repeat
+		Loading = plr.PlayerGui:WaitForChild("Main"):WaitForChild("Loading") and game:IsLoaded()
+		wait()
+	until Loading
+end
+
+World1 = game.PlaceId == 2753915549 or game.PlaceId == 85211729168715
+World2 = game.PlaceId == 4442272183 or game.PlaceId == 79091703265657
+World3 = game.PlaceId == 7449423635 or game.PlaceId == 100117331123089
+
+do
+	Marines = function()
+		replicated.Remotes.CommF_:InvokeServer("SetTeam", "Marines")
+	end
+end
+
+do
+	Pirates = function()
+		replicated.Remotes.CommF_:InvokeServer("SetTeam", "Pirates")
+	end
+end
+
+if World1 then
+	BossList = {
+		"The Gorilla King",
+		"Bobby",
+		"The Saw",
+		"Yeti",
+		"Mob Leader",
+		"Vice Admiral",
+		"Saber Expert",
+		"Warden",
+		"Chief Warden",
+		"Swan",
+		"Magma Admiral",
+		"Fishman Lord",
+		"Wysper",
+		"Thunder God",
+		"Cyborg",
+		"Ice Admiral",
+		"Greybeard"
+	}
+elseif World2 then
+	BossList = {
+		"Diamond",
+		"Jeremy",
+		"Orbitus",
+		"Don Swan",
+		"Smoke Admiral",
+		"Awakened Ice Admiral",
+		"Tide Keeper",
+		"Darkbeard",
+		"Cursed Captain",
+		"Order"
+	}
+elseif World3 then
+	BossList = {
+		"Stone",
+		"Hydra Leader",
+		"Kilo Admiral",
+		"Captain Elephant",
+		"Beautiful Pirate",
+		"Cake Queen",
+		"Dough King",
+		"Longma",
+		"Soul Reaper",
+		"rip_indra True Form",
+		"Tyrant of the Skies"
+	}
+end
+
+if World1 then
+	MaterialList = {
+		"Leather + Scrap Metal",
+		"Angel Wings",
+		"Magma Ore",
+		"Fish Tail"
+	}
+elseif World2 then
+	MaterialList = {
+		"Leather + Scrap Metal",
+		"Radioactive Material",
+		"Ectoplasm",
+		"Mystic Droplet",
+		"Magma Ore",
+		"Vampire Fang"
+	}
+elseif World3 then
+	MaterialList = {
+		"Scrap Metal",
+		"Demonic Wisp",
+		"Conjured Cocoa",
+		"Dragon Scale",
+		"Gunpowder",
+		"Fish Tail",
+		"Mini Tusk"
+	}
+end
+
+local t1 = {
+	"Snow Lurker",
+	"Arctic Warrior",
+	"Hidden Key",
+	"Awakened Ice Admiral"
+}
+local t2 = {
+	"Part",
+	"SpawnLocation",
+	"Terrain",
+	"WedgePart",
+	"MeshPart"
+}
+local t3 = {
+	"Swan Pirate",
+	"Jeremy"
+}
+local t4 = {
+	"Fajita",
+	"Jeremy",
+	"Diamond"
+}
+local t5 = { "Cookie Crafter" }
+local t6 = { "Reborn Skeleton" }
+local t7 = {
+	["Pirate Millionaire"] = CFrame.new(-712.8272705078125, 98.577049255371094, 5711.9541015625),
+	["Pistol Billionaire"] = CFrame.new(-723.43316650390625, 147.42906188964844, 5931.9931640625),
+	["Dragon Crew Warrior"] = CFrame.new(7021.50439453125, 55.762702941894531, -730.12908935546875),
+	["Dragon Crew Archer"] = CFrame.new(6625, 378, 244),
+	["Female Islander"] = CFrame.new(4692.7939453125, 797.9766845703125, 858.8480224609375),
+	["Venomous Assailant"] = CFrame.new(4902, 670, 39),
+	["Marine Commodore"] = CFrame.new(2401, 123, -7589),
+	["Marine Rear Admiral"] = CFrame.new(3588, 229, -7085),
+	["Fishman Raider"] = CFrame.new(-10941, 332, -8760),
+	["Fishman Captain"] = CFrame.new(-11035, 332, -9087),
+	["Forest Pirate"] = CFrame.new(-13446, 413, -7760),
+	["Mythological Pirate"] = CFrame.new(-13510, 584, -6987),
+	["Jungle Pirate"] = CFrame.new(-11778, 426, -10592),
+	["Musketeer Pirate"] = CFrame.new(-13282, 496, -9565),
+	["Reborn Skeleton"] = CFrame.new(-8764, 142, 5963),
+	["Living Zombie"] = CFrame.new(-10227, 421, 6161),
+	["Demonic Soul"] = CFrame.new(-9579, 6, 6194),
+	["Posessed Mummy"] = CFrame.new(-9579, 6, 6194),
+	["Peanut Scout"] = CFrame.new(-1993, 187, -10103),
+	["Peanut President"] = CFrame.new(-2215, 159, -10474),
+	["Ice Cream Chef"] = CFrame.new(-877, 118, -11032),
+	["Ice Cream Commander"] = CFrame.new(-877, 118, -11032),
+	["Cookie Crafter"] = CFrame.new(-2021, 38, -12028),
+	["Cake Guard"] = CFrame.new(-2024, 38, -12026),
+	["Baking Staff"] = CFrame.new(-1932, 38, -12848),
+	["Head Baker"] = CFrame.new(-1932, 38, -12848),
+	["Cocoa Warrior"] = CFrame.new(95, 73, -12309),
+	["Chocolate Bar Battler"] = CFrame.new(647, 42, -12401),
+	["Sweet Thief"] = CFrame.new(116, 36, -12478),
+	["Candy Rebel"] = CFrame.new(47, 61, -12889),
+	Ghost = CFrame.new(5251, 5, 1111)
+}
+local t8 = {
+	RFJobsRemoteFunction = replicated.Modules.Net["RF/JobsRemoteFunction"],
+	RFCraft = replicated:WaitForChild("Modules"):WaitForChild("Net"):WaitForChild("RF/Craft")
+}
+
+EquipWeapon = function(p1)
+	if not p1 then
+		return
+	end
+
+	if plr.Backpack:FindFirstChild(p1) then
+		plr.Character.Humanoid:EquipTool(plr.Backpack:FindFirstChild(p1))
+	end
+end
+weaponSc = function(p2)
+	for _, child in pairs(plr.Backpack:GetChildren()) do
+		if child:IsA("Tool") and child.ToolTip == p2 then
+			EquipWeapon(child.Name)
+		end
+	end
+end
+
+local t9 = {}
+
+t9.__index = t9
+
+do
+	t9.Alive = function(p3)
+		if not p3 then
+			return
+		end
+
+		local Humanoid = p3:FindFirstChild("Humanoid")
+
+		return Humanoid and Humanoid.Health > 0
+	end
+end
+
+t9.Pos = function(p4, p5)
+	return (Root.Position - mode.Position).Magnitude <= p5
+end
+t9.Dist = function(p6, p7)
+	return (Root.Position - p6:FindFirstChild("HumanoidRootPart").Position).Magnitude <= p7
+end
+t9.DistH = function(p8, p9)
+	return (Root.Position - p8:FindFirstChild("HumanoidRootPart").Position).Magnitude > p9
+end
+
+do
+	t9.Kill = function(p10, p11)
+		if p10 and p11 then
+			if not p10:GetAttribute("Locked") then
+				p10:SetAttribute("Locked", p10.HumanoidRootPart.CFrame)
+			end
+
+			PosMon = p10:GetAttribute("Locked").Position
+			BringEnemy()
+			EquipWeapon(_G.SelectWeapon)
+
+			local Tool = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Tool")
+
+			if (Tool and Tool:FindFirstChild("ToolTip") and Tool.ToolTip or "") == "Blox Fruit" then
+				_tp(p10.HumanoidRootPart.CFrame * CFrame.new(0, 30, 0) * CFrame.Angles(0, math.rad(90), 0))
+			else
+				_tp(p10.HumanoidRootPart.CFrame * CFrame.new(0, 10, 0) * CFrame.Angles(0, math.rad(180), 0))
+			end
+
+			if RandomCFrame then
+				wait(0.5)
+				_tp(p10.HumanoidRootPart.CFrame * CFrame.new(0, 30, 25))
+				wait(0.5)
+				_tp(p10.HumanoidRootPart.CFrame * CFrame.new(25, 30, 0))
+				wait(0.5)
+				_tp(p10.HumanoidRootPart.CFrame * CFrame.new(-25, 30, 0))
+				wait(0.5)
+				_tp(p10.HumanoidRootPart.CFrame * CFrame.new(0, 30, 25))
+				wait(0.5)
+				_tp(p10.HumanoidRootPart.CFrame * CFrame.new(-25, 30, 0))
+			end
+		end
+	end
+end
+
+t9.Kill2 = function(p12, p13)
+	if p12 and p13 then
+		if not p12:GetAttribute("Locked") then
+			p12:SetAttribute("Locked", p12.HumanoidRootPart.CFrame)
+		end
+
+		PosMon = p12:GetAttribute("Locked").Position
+		BringEnemy()
+		EquipWeapon(_G.SelectWeapon)
+
+		local Tool = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Tool")
+		local ToolTip = Tool and Tool:FindFirstChild("ToolTip") and Tool.ToolTip
+
+		if (ToolTip or "") == "Blox Fruit" then
+			_tp(p12.HumanoidRootPart.CFrame * CFrame.new(0, 30, 0) * CFrame.Angles(0, math.rad(90), 0))
+		else
+			_tp(p12.HumanoidRootPart.CFrame * CFrame.new(0, 10, 8) * CFrame.Angles(0, math.rad(180), 0))
+		end
+
+		if RandomCFrame then
+			wait(0.1)
+			_tp(p12.HumanoidRootPart.CFrame * CFrame.new(0, 30, 25))
+			wait(0.1)
+			_tp(p12.HumanoidRootPart.CFrame * CFrame.new(25, 30, 0))
+			wait(0.1)
+			_tp(p12.HumanoidRootPart.CFrame * CFrame.new(-25, 30, 0))
+			wait(0.1)
+			_tp(p12.HumanoidRootPart.CFrame * CFrame.new(0, 30, 25))
+			wait(0.1)
+			_tp(p12.HumanoidRootPart.CFrame * CFrame.new(-25, 30, 0))
+		end
+	end
+end
+
+do
+	t9.KillSea = function(p14, p15)
+		if p14 and p15 then
+			if not p14:GetAttribute("Locked") then
+				p14:SetAttribute("Locked", p14.HumanoidRootPart.CFrame)
+			end
+
+			PosMon = p14:GetAttribute("Locked").Position
+			BringEnemy()
+			EquipWeapon(_G.SelectWeapon)
+
+			local Tool = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Tool")
+
+			if (Tool and Tool:FindFirstChild("ToolTip") and Tool.ToolTip or "") == "Blox Fruit" then
+				_tp(p14.HumanoidRootPart.CFrame * CFrame.new(0, 30, 0) * CFrame.Angles(0, math.rad(90), 0))
+			else
+				notween(p14.HumanoidRootPart.CFrame * CFrame.new(0, 50, 8))
+				wait(0.85)
+				notween(p14.HumanoidRootPart.CFrame * CFrame.new(0, 400, 0))
+				wait(1)
+			end
+		end
+	end
+end
+
+do
+	t9.Sword = function(p16, p17)
+		if p16 then
+			if p17 then
+				if not p16:GetAttribute("Locked") then
+					p16:SetAttribute("Locked", p16.HumanoidRootPart.CFrame)
+				end
+
+				PosMon = p16:GetAttribute("Locked").Position
+				BringEnemy()
+				weaponSc("Sword")
+				_tp(p16.HumanoidRootPart.CFrame * CFrame.new(0, 30, 0))
+
+				if RandomCFrame then
+					wait(0.1)
+					_tp(p16.HumanoidRootPart.CFrame * CFrame.new(0, 30, 25))
+					wait(0.1)
+					_tp(p16.HumanoidRootPart.CFrame * CFrame.new(25, 30, 0))
+					wait(0.1)
+					_tp(p16.HumanoidRootPart.CFrame * CFrame.new(-25, 30, 0))
+					wait(0.1)
+					_tp(p16.HumanoidRootPart.CFrame * CFrame.new(0, 30, 25))
+					wait(0.1)
+					_tp(p16.HumanoidRootPart.CFrame * CFrame.new(-25, 30, 0))
+				end
+			end
+		end
+	end
+end
+
+t9.Mas = function(p18, p19)
+	if p18 and p19 then
+		if not p18:GetAttribute("Locked") then
+			p18:SetAttribute("Locked", p18.HumanoidRootPart.CFrame)
+		end
+
+		PosMon = p18:GetAttribute("Locked").Position
+		BringEnemy()
+
+		if p18.Humanoid.Health <= HealthM then
+			_tp(p18.HumanoidRootPart.CFrame * CFrame.new(0, 20, 0))
+
+			local SelectedMasterySkills = _G.SelectedMasterySkills
+
+			if type(SelectedMasterySkills) ~= "table" then
+				SelectedMasterySkills = {
+					"Z",
+					"X",
+					"C",
+					"V",
+					"F"
+				}
+			end
+
+			for k, SelectedMasterySkill in pairs(SelectedMasterySkills) do
+				if type(k) == "number" then
+					Useskills("Blox Fruit", SelectedMasterySkill)
+				elseif type(k) == "string" and SelectedMasterySkill == true then
+					Useskills("Blox Fruit", k)
+				end
+			end
+		else
+			weaponSc("Melee")
+			_tp(p18.HumanoidRootPart.CFrame * CFrame.new(0, 30, 0))
+		end
+	end
+end
+
+do
+	t9.Masgun = function(p20, p21)
+		if p20 and p21 then
+			if not p20:GetAttribute("Locked") then
+				p20:SetAttribute("Locked", p20.HumanoidRootPart.CFrame)
+			end
+
+			PosMon = p20:GetAttribute("Locked").Position
+			BringEnemy()
+
+			if p20.Humanoid.Health <= HealthM then
+				_tp(p20.HumanoidRootPart.CFrame * CFrame.new(0, 35, 8))
+
+				local SelectedMasterySkills = _G.SelectedMasterySkills
+
+				if type(SelectedMasterySkills) ~= "table" then
+					SelectedMasterySkills = {
+						"Z",
+						"X",
+						"C",
+						"V",
+						"F"
+					}
+				end
+
+				for k, SelectedMasterySkill in pairs(SelectedMasterySkills) do
+					if type(k) == "number" then
+						Useskills("Gun", SelectedMasterySkill)
+					elseif type(k) == "string" and SelectedMasterySkill == true then
+						Useskills("Gun", k)
+					end
+				end
+			else
+				weaponSc("Melee")
+				_tp(p20.HumanoidRootPart.CFrame * CFrame.new(0, 30, 0))
+			end
+		end
+	end
+end
+
+statsSetings = function(p22, p23)
+	if p22 == "Melee" then
+		if plr.Data.Points.Value ~= 0 then
+			replicated.Remotes.CommF_:InvokeServer("AddPoint", "Melee", p23)
+		end
+	elseif p22 == "Defense" then
+		if plr.Data.Points.Value ~= 0 then
+			replicated.Remotes.CommF_:InvokeServer("AddPoint", "Defense", p23)
+		end
+	elseif p22 == "Sword" then
+		if plr.Data.Points.Value ~= 0 then
+			replicated.Remotes.CommF_:InvokeServer("AddPoint", "Sword", p23)
+		end
+	elseif p22 == "Gun" then
+		if plr.Data.Points.Value ~= 0 then
+			replicated.Remotes.CommF_:InvokeServer("AddPoint", "Gun", p23)
+		end
+	elseif p22 == "Devil" and plr.Data.Points.Value ~= 0 then
+		replicated.Remotes.CommF_:InvokeServer("AddPoint", "Demon Fruit", p23)
+	end
+end
+BringEnemy = function(p24)
+	if not _B then
+		return
+	end
+
+	if not p24 then
+		local HumanoidRootPart = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+
+		if not HumanoidRootPart then
+			return
+		end
+
+		local huge = math.huge
+
+		for _, child in ipairs(workspace.Enemies:GetChildren()) do
+			local Humanoid = child:FindFirstChildOfClass("Humanoid")
+			local HumanoidRootPart2 = child:FindFirstChild("HumanoidRootPart")
+
+			if Humanoid and HumanoidRootPart2 and Humanoid.Health > 0 then
+				local Magnitude = (HumanoidRootPart2.Position - HumanoidRootPart.Position).Magnitude
+
+				if Magnitude < huge then
+					huge = Magnitude
+					p24 = child
+				end
+			end
+		end
+
+		if not p24 then
+			return
+		end
+	end
+
+	local u34 = false
+
+	local function v35(p25)
+		local Humanoid = p25:FindFirstChildOfClass("Humanoid")
+		local HumanoidRootPart = p25:FindFirstChild("HumanoidRootPart")
+
+		return Humanoid and HumanoidRootPart and Humanoid.Health > 0, HumanoidRootPart, Humanoid
+	end
+	local function v38(p26)
+		if isnetworkowner then
+			return isnetworkowner(p26)
+		end
+
+		return p26.ReceiveAge == 0 and not p26.Anchored and p26.Velocity.Magnitude > 0
+	end
+
+	pcall(function()
+		if sethiddenproperty then
+			sethiddenproperty(plr, "SimulationRadius", math.huge)
+		end
+
+		local Position = p24.HumanoidRootPart.Position
+
+		for _, child in ipairs(workspace.Enemies:GetChildren()) do
+			if child ~= p24 then
+				local v42, v43, v44 = v35(child)
+
+				if v42 and child.Name == p24.Name then
+					local Magnitude = (v43.Position - Position).Magnitude
+
+					if Magnitude <= 3000 then
+						if not v43:FindFirstChild("BodyVelocity") then
+							local BodyVelocity = Instance.new("BodyVelocity")
+
+							BodyVelocity.Name = "BodyVelocity"
+							BodyVelocity.MaxForce = Vector3.new(1e9, 1e9, 1e9)
+							BodyVelocity.Velocity = Vector3.zero
+							BodyVelocity.Parent = v43
+						end
+
+						if Magnitude <= 10 then
+							u34 = true
+						end
+
+						if not u34 and v38(v43) then
+							v43.CFrame = CFrame.new(Position)
+						end
+
+						v43.CanCollide = false
+						v44.WalkSpeed = 0
+						v44.JumpPower = 0
+					end
+				end
+			end
+		end
+
+		if p24 and p24:FindFirstChild("HumanoidRootPart") then
+			p24.HumanoidRootPart.CanCollide = false
+			p24.Humanoid.WalkSpeed = 0
+			p24.Humanoid.JumpPower = 0
+		end
+	end)
+end
+
+do
+	local function v47(p27, p28)
+		local LocalPlayer = game.Players.LocalPlayer
+		local Name
+		local v50, v51, v52 = pairs(LocalPlayer.Character:GetChildren())
+		local v53 = geniter(v50, v51, v52)
+
+		while true do
+			local v54 = table.pack(v53())
+
+			if not v54[1] then
+				break
+			end
+
+			local v55 = v54[3]
+
+			if v55:IsA("Tool") and v55.ToolTip == p27 then
+				Name = v55.Name
+
+				break
+			end
+		end
+
+		if not Name then
+			local v56, v57, v58 = pairs(LocalPlayer.Backpack:GetChildren())
+
+			for _, v1 in v56, v57, v58 do
+				if v1:IsA("Tool") then
+					if v1.ToolTip == p27 then
+						Name = v1.Name
+
+						break
+					end
+				end
+			end
+		end
+
+		if Name then
+			if LocalPlayer.PlayerGui:FindFirstChild("Main") then
+				if LocalPlayer.PlayerGui.Main:FindFirstChild("Skills") then
+					local v61 = LocalPlayer.PlayerGui.Main.Skills:FindFirstChild(Name)
+
+					if v61 then
+						local v62 = v61:FindFirstChild(p28)
+
+						if not v62 then
+							return false
+						end
+
+						local Title = v62:FindFirstChild("Title")
+
+						if Title and Title:IsA("TextLabel") and Title.TextColor3.R < 0.5 then
+							return false
+						end
+
+						local Cooldown = v62:FindFirstChild("Cooldown")
+
+						if Cooldown and (Cooldown.Size.X.Scale > 0 or Cooldown.AbsoluteSize.X > 0) then
+							return false
+						end
+
+						return true
+					end
+				end
+			end
+		end
+
+		return true
+	end
+
+	Useskills = function(p29, p30)
+		if p29 == "Melee" then
+			weaponSc("Melee")
+
+			if not v47(p29, p30) then
+				return
+			end
+
+			if p30 == "Z" then
+				vim1:SendKeyEvent(true, "Z", false, game)
+				vim1:SendKeyEvent(false, "Z", false, game)
+			elseif p30 == "X" then
+				vim1:SendKeyEvent(true, "X", false, game)
+				vim1:SendKeyEvent(false, "X", false, game)
+			elseif p30 == "C" then
+				vim1:SendKeyEvent(true, "C", false, game)
+				vim1:SendKeyEvent(false, "C", false, game)
+			elseif p30 == "V" then
+				vim1:SendKeyEvent(true, "V", false, game)
+				vim1:SendKeyEvent(false, "V", false, game)
+			elseif p30 == "F" then
+				vim1:SendKeyEvent(true, "F", false, game)
+				vim1:SendKeyEvent(false, "F", false, game)
+			elseif p30 == "Y" then
+				vim1:SendKeyEvent(true, "Y", false, game)
+				vim1:SendKeyEvent(false, "Y", false, game)
+			end
+		elseif p29 == "Sword" then
+			weaponSc("Sword")
+
+			if not v47(p29, p30) then
+				return
+			end
+
+			if p30 == "Z" then
+				vim1:SendKeyEvent(true, "Z", false, game)
+				vim1:SendKeyEvent(false, "Z", false, game)
+			elseif p30 == "X" then
+				vim1:SendKeyEvent(true, "X", false, game)
+				vim1:SendKeyEvent(false, "X", false, game)
+			elseif p30 == "C" then
+				vim1:SendKeyEvent(true, "C", false, game)
+				vim1:SendKeyEvent(false, "C", false, game)
+			elseif p30 == "V" then
+				vim1:SendKeyEvent(true, "V", false, game)
+				vim1:SendKeyEvent(false, "V", false, game)
+			elseif p30 == "F" then
+				vim1:SendKeyEvent(true, "F", false, game)
+				vim1:SendKeyEvent(false, "F", false, game)
+			elseif p30 == "Y" then
+				vim1:SendKeyEvent(true, "Y", false, game)
+				vim1:SendKeyEvent(false, "Y", false, game)
+			end
+		elseif p29 == "Blox Fruit" then
+			weaponSc("Blox Fruit")
+
+			if not v47(p29, p30) then
+				return
+			end
+
+			if p30 == "Z" then
+				vim1:SendKeyEvent(true, "Z", false, game)
+				vim1:SendKeyEvent(false, "Z", false, game)
+			elseif p30 == "X" then
+				vim1:SendKeyEvent(true, "X", false, game)
+				vim1:SendKeyEvent(false, "X", false, game)
+			elseif p30 == "C" then
+				vim1:SendKeyEvent(true, "C", false, game)
+				vim1:SendKeyEvent(false, "C", false, game)
+			elseif p30 == "V" then
+				vim1:SendKeyEvent(true, "V", false, game)
+				vim1:SendKeyEvent(false, "V", false, game)
+			elseif p30 == "F" then
+				vim1:SendKeyEvent(true, "F", false, game)
+				vim1:SendKeyEvent(false, "F", false, game)
+			elseif p30 == "Y" then
+				vim1:SendKeyEvent(true, "Y", false, game)
+				vim1:SendKeyEvent(false, "Y", false, game)
+			end
+		elseif p29 == "Gun" then
+			weaponSc("Gun")
+
+			if not v47(p29, p30) then
+				return
+			end
+
+			if p30 == "Z" then
+				vim1:SendKeyEvent(true, "Z", false, game)
+				vim1:SendKeyEvent(false, "Z", false, game)
+			elseif p30 == "X" then
+				vim1:SendKeyEvent(true, "X", false, game)
+				vim1:SendKeyEvent(false, "X", false, game)
+			elseif p30 == "C" then
+				vim1:SendKeyEvent(true, "C", false, game)
+				vim1:SendKeyEvent(false, "C", false, game)
+			elseif p30 == "V" then
+				vim1:SendKeyEvent(true, "V", false, game)
+				vim1:SendKeyEvent(false, "V", false, game)
+			elseif p30 == "F" then
+				vim1:SendKeyEvent(true, "F", false, game)
+				vim1:SendKeyEvent(false, "F", false, game)
+			elseif p30 == "Y" then
+				vim1:SendKeyEvent(true, "Y", false, game)
+				vim1:SendKeyEvent(false, "Y", false, game)
+			end
+		end
+
+		if p29 == "nil" and p30 == "Y" then
+			vim1:SendKeyEvent(true, "Y", false, game)
+			vim1:SendKeyEvent(false, "Y", false, game)
+		end
+	end
+end
+
+do
+	local v65 = getrawmetatable(game)
+	local __namecall = v65.__namecall
+
+	setreadonly(v65, false)
+	v65.__namecall = newcclosure(function(...)
+		local v67 = getnamecallmethod()
+		local t10 = { ... }
+
+		if tostring(v67) == "FireServer" and tostring(t10[1]) == "RemoteEvent" and tostring(t10[2]) ~= "true" and tostring(t10[2]) ~= "false" then
+			if _G.FarmMastery_G and not SoulGuitar or _G.FarmMastery_Dev or _G.FarmBlazeEM or _G.Prehis_Skills or _G.SeaBeast1 or _G.FishBoat or _G.PGB or _G.Leviathan1 or _G.Complete_Trials or _G.AimMethod and ABmethod == "Aim Player
