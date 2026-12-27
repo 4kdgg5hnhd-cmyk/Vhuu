@@ -4914,7 +4914,7 @@ MainButton.Size = UDim2.new(0, 55, 0, 55)
 
 MainButton.Position = UDim2.new(0, 10, 1, -58)
 
-MainButton.Image = "rbxassetid://81213277023664"
+MainButton.Image = "rbxassetid://112889583301842"
 
 MainButton.AutoButtonColor = false
 
@@ -5166,9 +5166,9 @@ local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/tlred
 
 local Window = Library:MakeWindow({
 
-    Title = "Redz Hub [ BETA ACCESS ] : Blox Fruits ",
+    Title = "RedzKid : Blox Fruits ",
 
-    SubTitle = "",
+    SubTitle = "By Vhuu",
 
     ScriptFolder = "SkitringX Hub"
 
@@ -5336,9 +5336,9 @@ Player = Window:MakeTab({
 
 Discord:AddDiscordInvite({
 
-	Title = "SkiringX Hub",
+	Title = "RedzKid",
 
-	Description = "A Best New Script",
+	Description = "Vhuu",
 
   Banner = Color3.fromRGB(36, 36, 36),
 
