@@ -58,7 +58,7 @@ game:GetService("StarterGui"):SetCore("SendNotification", {
 
         Title = "Vhuu",
 
-        Text = "Vhuu",
+        Text = "Script đang test ae có ý kiến gì thì góp ý",
 
         Duration = 5
 
@@ -5166,7 +5166,7 @@ local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/tlred
 
 local Window = Library:MakeWindow({
 
-    Title = "RedzKid : Blox Fruits ",
+    Title = "VhuuHub : Blox Fruits ",
 
     SubTitle = "By Vhuu",
 
